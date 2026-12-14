@@ -4,11 +4,13 @@
 <title>열연 생산·품질 현황 2026-11-24</title>
 <style>
 .viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e2e2de;
---text-primary:#191919;--text-secondary:#666666;--series-1:#257de0;--grid:#ececea;
---critical:#dc3c3d;--warn-bg:#fff4e0;--warn-border:#f2a600;--warn-text:#7a4b00;--mark-bg:#ffe08a}
+--text-primary:#191919;--text-secondary:#666666;--grid:#ececea;--c1:#257de0;--c2:#f47230;--c3:#00b894;
+--critical:#dc3c3d;--warn-bg:#fff4e0;--warn-border:#f2a600;--warn-text:#7a4b00;--mark-bg:#ffe08a;
+--sel-bg:#eaf2fd;--tip-bg:#ffffff;--tip-shadow:0 4px 16px rgba(0,0,0,.14)}
 @media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--surface-0:#111111;--surface-1:#191919;
---border:#333333;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--grid:#2a2a2a;
---critical:#eb6263;--warn-bg:#2d2310;--warn-border:#d28e05;--warn-text:#f5cf7a;--mark-bg:#6b4e00}}
+--border:#333333;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2a2a2a;--c1:#338ced;--c2:#e76624;--c3:#00a888;
+--critical:#eb6263;--warn-bg:#2d2310;--warn-border:#d28e05;--warn-text:#f5cf7a;--mark-bg:#6b4e00;
+--sel-bg:#1b2a3d;--tip-bg:#232323;--tip-shadow:0 4px 16px rgba(0,0,0,.5)}}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 .viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:24px}
@@ -17,21 +19,60 @@ h1{font-size:22px;margin:0 0 4px}
 h2{font-size:16px;margin:0 0 12px}
 .sub{color:var(--text-secondary);font-size:13px}
 .panel{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-top:16px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:16px}
+.filters .lab{font-size:13px;color:var(--text-secondary);margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface-1)}
+.seg button{font:inherit;font-size:13px;border:0;border-right:1px solid var(--border);background:transparent;
+color:var(--text-primary);padding:6px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1);font-weight:700}
+.seg button:focus-visible,.hit:focus-visible,tr[data-line]:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+.scope{font-size:13px;color:var(--text-secondary);margin-top:16px}
+.scope b{color:var(--text-primary)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
 .card{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
 .card .k{color:var(--text-secondary);font-size:13px}
 .card .v{font-size:28px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .card .v small{font-size:15px;font-weight:400;margin-left:2px}
+.card .v.breach{color:var(--critical)}
 .card .d{color:var(--text-secondary);font-size:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
 th{color:var(--text-secondary);font-weight:600;font-size:12px}
 th:first-child,td:first-child,.l{text-align:left}
 td{font-variant-numeric:tabular-nums}
+tr[data-line]{cursor:pointer}
+tr[data-line]:hover{background:var(--sel-bg)}
+tr.sel{background:var(--sel-bg);box-shadow:inset 3px 0 0 var(--c1)}
+tr.dim{opacity:.45}
 .breach{color:var(--critical);font-weight:700}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .charts .panel{margin-top:16px}
+.hint{font-size:12px;color:var(--text-secondary);margin:-6px 0 8px}
+.legend{font-size:12px;color:var(--text-secondary);margin:-4px 0 6px}
+.legend span{margin-right:12px}
 svg text{font-family:inherit}
+.hit{cursor:pointer;outline:none}
+details summary{cursor:pointer;font-size:12px;color:var(--text-secondary);margin-top:6px}
+details table{font-size:12px;margin-top:6px}
+details th,details td{padding:3px 8px}
+.tblwrap{max-height:260px;overflow:auto}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--tip-bg);color:var(--text-primary);
+border:1px solid var(--border);border-radius:8px;box-shadow:var(--tip-shadow);padding:10px 12px;font-size:12px;
+line-height:1.55;max-width:300px}
+#tip .tt-h{font-weight:700;font-size:13px;margin-bottom:2px}
+#tip .tt-v{font-size:13px}
+#tip .tt-v b{font-size:15px}
+#tip .tt-s{color:var(--text-secondary)}
+#tip .tt-bad{color:var(--critical);font-weight:700}
+#tip .tt-hint{color:var(--text-secondary);border-top:1px solid var(--border);margin-top:6px;padding-top:4px}
+#tip table{font-size:12px;width:auto}
+#tip td{padding:1px 6px 1px 0;border:0}
+.banner{display:block;margin-top:12px;background:var(--warn-bg);border:2px solid var(--warn-border);border-radius:8px;
+padding:10px 16px;color:var(--warn-text);font-size:14px;text-decoration:none}
+.banner span{float:right;font-weight:700;text-decoration:underline}
+.banner:hover{filter:brightness(.97)}
 .alert{background:var(--warn-bg);border:2px solid var(--warn-border);border-radius:8px;padding:16px 20px;margin-top:16px}
 .alert h2{color:var(--warn-text)}
 .alert .lead{font-size:13px;color:var(--warn-text);margin:-6px 0 12px}
@@ -42,26 +83,324 @@ svg text{font-family:inherit}
 .badge.fl{color:var(--warn-text);border-color:var(--warn-border)}
 .kv{display:inline-block;margin:0 10px 2px 0;font-size:13px}
 .kv b{color:var(--text-secondary);font-weight:400}
-.kv.hit{background:var(--mark-bg);border-radius:3px;padding:0 4px;font-weight:700}
+.kv.hit{background:var(--mark-bg);border-radius:3px;padding:0 4px;font-weight:700;cursor:auto}
+#lots table td{font-size:13px}
+#lots tr.warnrow td{background:var(--warn-bg)}
+#lots .flag{color:var(--warn-text);font-weight:700;white-space:normal;text-align:left}
+.close{float:right;font:inherit;font-size:12px;border:1px solid var(--border);background:transparent;
+color:var(--text-secondary);border-radius:4px;padding:2px 8px;cursor:pointer}
 .foot{color:var(--text-secondary);font-size:12px;margin-top:20px;line-height:1.6}
 @media (max-width:800px){.cards{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}}
 </style></head>
 <body><div class="viz-root"><div class="wrap">
 <h1>열연 생산·품질 일일 현황</h1>
 <div class="sub">기준일 <b style="color:var(--text-primary)">2026-11-24</b> · 집계 제외 3로트: HR2611-0415, HR2611-0416, HR2611-0427 — 아래 &#x27;데이터 확인 필요&#x27; 참고</div>
-<div class="cards"><div class="card"><div class="k">전체 생산량</div><div class="v">354.19<small>톤</small></div><div class="d">계획 366.40톤 · 15로트</div></div><div class="card"><div class="k">달성률</div><div class="v">96.67<small>%</small></div><div class="d">생산량 ÷ 계획량</div></div><div class="card"><div class="k">합격률</div><div class="v">100.00<small>%</small></div><div class="d">합격 14 / 검사 14로트</div></div><div class="card"><div class="k">불량률</div><div class="v">2.00<small>%</small></div><div class="d">불량 7.08톤 ÷ 생산량</div></div></div>
-<section class="alert"><h2>⚠ 데이터 확인 필요 (7건)</h2><p class="lead">원본 값을 고치지 않고 그대로 보여 줍니다. <b>집계 제외</b> 로트는 위 카드·표·그래프 계산에서 빠졌고, <b>표시만</b> 항목은 원본 값 그대로 계산에 들어갔습니다.</p><table><tr><th class="l">규칙</th><th class="l">처리</th><th class="l">로트번호</th><th class="l">원본 값 (강조: 확인할 열)</th></tr><tr><td style="white-space:nowrap">⚠ 달성률 150% 초과</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0415</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> DP590</span><span class="kv"><b>로트번호</b> HR2611-0415</span><span class="kv"><b>목표두께(mm)</b> 5.9</span><span class="kv hit"><b>계획량(톤)</b> 24.7</span><span class="kv hit"><b>생산량(톤)</b> 24070.0</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 생산량 빈칸</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0416</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> DP590</span><span class="kv"><b>로트번호</b> HR2611-0416</span><span class="kv"><b>목표두께(mm)</b> 10.5</span><span class="kv"><b>계획량(톤)</b> 22.8</span><span class="kv hit"><b>생산량(톤)</b> (빈칸)</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 같은 로트 중복</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0427</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>로트번호</b> HR2611-0427</span><span class="kv"><b>목표두께(mm)</b> 3.0</span><span class="kv"><b>계획량(톤)</b> 20.5</span><span class="kv"><b>생산량(톤)</b> 20.29</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 같은 로트 중복</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0427</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>로트번호</b> HR2611-0427</span><span class="kv"><b>목표두께(mm)</b> 3.0</span><span class="kv"><b>계획량(톤)</b> 20.5</span><span class="kv"><b>생산량(톤)</b> 20.29</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 불량이력 로트가 생산실적에 없음</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-1420</b></td><td><span class="kv"><b>발생일시</b> 2026-11-24 15:20</span><span class="kv hit"><b>로트번호</b> HR2611-1420</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>불량유형</b> 에지크랙</span><span class="kv"><b>불량중량(톤)</b> 0.85</span><span class="kv"><b>조치</b> 등급 하향(B급)</span></td></tr><tr><td style="white-space:nowrap">⚠ 검사결과 없음</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-0432</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> C조</span><span class="kv"><b>근무</b> 야간</span><span class="kv"><b>강종</b> SM355</span><span class="kv hit"><b>로트번호</b> HR2611-0432</span><span class="kv"><b>목표두께(mm)</b> 5.6</span><span class="kv"><b>계획량(톤)</b> 23.4</span><span class="kv"><b>생산량(톤)</b> 22.47</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 판정이 강종별규격과 불일치</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-0422</b></td><td><span class="kv"><b>로트번호</b> HR2611-0422</span><span class="kv"><b>검사일</b> 2026-11-25</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>목표두께(mm)</b> 7.5</span><span class="kv hit"><b>실측두께(mm)</b> 7.87</span><span class="kv hit"><b>인장강도(MPa)</b> 514.4</span><span class="kv hit"><b>판정</b> 합격</span></td></tr></table></section>
-<section class="panel"><h2>라인별 현황</h2>
-<table><tr><th>라인</th><th>로트</th><th>계획량(톤)</th><th>생산량(톤)</th><th>달성률(%)</th><th>검사(로트)</th>
-<th>합격률(%)</th><th>불량중량(톤)</th><th>불량률(%)</th><th>비가동(분)</th></tr><tr><td>열연1라인</td><td>4</td><td>100.50</td><td>98.21</td><td>97.72</td><td>4</td><td>100.00</td><td>0.99</td><td>1.01</td><td>0</td></tr><tr><td>열연2라인</td><td>6</td><td>148.20</td><td>141.98</td><td class="breach">⚠ 95.80</td><td>6</td><td>100.00</td><td>6.09</td><td>4.29</td><td>126</td></tr><tr><td>열연3라인</td><td>5</td><td>117.70</td><td>114.00</td><td class="breach">⚠ 96.86</td><td>4</td><td>100.00</td><td>0.00</td><td>0.00</td><td class="breach">⚠ 150</td></tr><tr style="font-weight:700"><td>전체</td><td>15</td><td>366.40</td><td>354.19</td><td>96.67</td><td>14</td><td>100.00</td><td>7.08</td><td>2.00</td><td>276</td></tr></table></section>
-<div class="charts">
-<section class="panel"><h2>라인별 달성률</h2><svg viewBox="0 0 500 194" width="100%" role="img" aria-label="라인별 달성률 막대그래프"><line x1="78.0" y1="24" x2="78.0" y2="172" stroke="var(--grid)"/><text x="78.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">0%</text><line x1="156.0" y1="24" x2="156.0" y2="172" stroke="var(--grid)"/><text x="156.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">25%</text><line x1="234.0" y1="24" x2="234.0" y2="172" stroke="var(--grid)"/><text x="234.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">50%</text><line x1="312.0" y1="24" x2="312.0" y2="172" stroke="var(--grid)"/><text x="312.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">75%</text><line x1="390.0" y1="24" x2="390.0" y2="172" stroke="var(--grid)"/><text x="390.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">100%</text><g><title>열연1라인 달성률 97.72% (기준 ≥ 97%)</title><rect x="0" y="32.0" width="500" height="42" fill="transparent"/><text x="68" y="57.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연1라인</text><g fill="var(--series-1)"><path d="M78.0,42.0 h300.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-300.9 z"/></g></g><g><title>열연2라인 달성률 95.80% (기준 ≥ 97%) — 미달</title><rect x="0" y="78.0" width="500" height="42" fill="transparent"/><text x="68" y="103.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연2라인</text><g fill="var(--series-1)"><path d="M78.0,88.0 h294.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-294.9 z"/></g></g><g><title>열연3라인 달성률 96.86% (기준 ≥ 97%) — 미달</title><rect x="0" y="124.0" width="500" height="42" fill="transparent"/><text x="68" y="149.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연3라인</text><g fill="var(--series-1)"><path d="M78.0,134.0 h298.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-298.2 z"/></g></g><line x1="380.6" y1="22" x2="380.6" y2="172" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="380.6" y="16" font-size="11" fill="var(--text-secondary)" text-anchor="middle">목표 97%</text><line x1="78.0" y1="24" x2="78.0" y2="172" stroke="var(--text-secondary)"/><g><title>열연1라인 달성률 97.72% (기준 ≥ 97%)</title><text x="390.9" y="57.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke">97.72%</text></g><g><title>열연2라인 달성률 95.80% (기준 ≥ 97%) — 미달</title><text x="384.9" y="103.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke"><tspan fill="var(--critical)" font-weight="700">⚠ </tspan>95.80%<tspan fill="var(--critical)" font-weight="700"> 미달</tspan></text></g><g><title>열연3라인 달성률 96.86% (기준 ≥ 97%) — 미달</title><text x="388.2" y="149.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke"><tspan fill="var(--critical)" font-weight="700">⚠ </tspan>96.86%<tspan fill="var(--critical)" font-weight="700"> 미달</tspan></text></g></svg></section>
-<section class="panel"><h2>라인별 불량률</h2><svg viewBox="0 0 500 194" width="100%" role="img" aria-label="라인별 불량률 막대그래프"><line x1="78.0" y1="24" x2="78.0" y2="172" stroke="var(--grid)"/><text x="78.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">0%</text><line x1="182.0" y1="24" x2="182.0" y2="172" stroke="var(--grid)"/><text x="182.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">2%</text><line x1="286.0" y1="24" x2="286.0" y2="172" stroke="var(--grid)"/><text x="286.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">4%</text><line x1="390.0" y1="24" x2="390.0" y2="172" stroke="var(--grid)"/><text x="390.0" y="188" font-size="11" fill="var(--text-secondary)" text-anchor="middle">6%</text><g><title>열연1라인 불량률 1.01% (기준 ≤ 5%)</title><rect x="0" y="32.0" width="500" height="42" fill="transparent"/><text x="68" y="57.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연1라인</text><g fill="var(--series-1)"><path d="M78.0,42.0 h48.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-48.4 z"/></g></g><g><title>열연2라인 불량률 4.29% (기준 ≤ 5%)</title><rect x="0" y="78.0" width="500" height="42" fill="transparent"/><text x="68" y="103.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연2라인</text><g fill="var(--series-1)"><path d="M78.0,88.0 h219.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-219.0 z"/></g></g><g><title>열연3라인 불량률 0.00% (기준 ≤ 5%)</title><rect x="0" y="124.0" width="500" height="42" fill="transparent"/><text x="68" y="149.0" font-size="13" fill="var(--text-primary)" text-anchor="end">열연3라인</text><g fill="var(--series-1)"><rect x="78.0" y="134.0" width="0.0" height="22"/></g></g><line x1="338.0" y1="22" x2="338.0" y2="172" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="338.0" y="16" font-size="11" fill="var(--text-secondary)" text-anchor="middle">관리한계 5%</text><line x1="78.0" y1="24" x2="78.0" y2="172" stroke="var(--text-secondary)"/><g><title>열연1라인 불량률 1.01% (기준 ≤ 5%)</title><text x="138.4" y="57.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke">1.01%</text></g><g><title>열연2라인 불량률 4.29% (기준 ≤ 5%)</title><text x="309.0" y="103.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke">4.29%</text></g><g><title>열연3라인 불량률 0.00% (기준 ≤ 5%)</title><text x="86.0" y="149.0" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke">0.00%</text></g></svg></section>
+<div id="js-on" hidden>
+<div class="filters" role="toolbar" aria-label="필터">
+<span><span class="lab">지표</span><span class="seg"><button type="button" data-set-metric="달성률" aria-pressed="true">달성률</button><button type="button" data-set-metric="합격률" aria-pressed="false">합격률</button><button type="button" data-set-metric="불량률" aria-pressed="false">불량률</button></span></span>
+<span><span class="lab">라인</span><span class="seg"><button type="button" data-set-line="전체" aria-pressed="true">전체</button><button type="button" data-set-line="열연1라인" aria-pressed="false"><i class="sw" style="background:var(--c1)"></i>열연1라인</button><button type="button" data-set-line="열연2라인" aria-pressed="false"><i class="sw" style="background:var(--c2)"></i>열연2라인</button><button type="button" data-set-line="열연3라인" aria-pressed="false"><i class="sw" style="background:var(--c3)"></i>열연3라인</button></span></span>
 </div>
+</div>
+<div class="scope" id="scope">보는 범위: <b>전체 라인</b></div>
+<div class="cards"><div class="card" data-card="생산량"><div class="k">생산량</div><div class="v"><span data-v>354.19</span><small>톤</small></div><div class="d">계획 366.40톤 · 15로트</div></div><div class="card" data-card="달성률"><div class="k">달성률</div><div class="v"><span data-v>96.67</span><small>%</small></div><div class="d">생산량 ÷ 계획량</div></div><div class="card" data-card="합격률"><div class="k">합격률</div><div class="v"><span data-v>100.00</span><small>%</small></div><div class="d">합격 14 / 검사 14로트</div></div><div class="card" data-card="불량률"><div class="k">불량률</div><div class="v"><span data-v>2.00</span><small>%</small></div><div class="d">불량 7.08톤 ÷ 생산량</div></div></div>
+<a class="banner" href="#anomalies">⚠ <b>데이터 확인 필요 7건</b> — 집계 제외 3로트 · 표시만 3건. 원본 값 그대로 아래 목록에 있습니다 <span>목록 보기 ↓</span></a>
+<div class="charts">
+<section class="panel"><h2 id="bars-title">라인별 달성률</h2><p class="hint js-only" hidden>막대를 클릭하면 그 라인의 로트별 상세가 열립니다.</p><noscript><p class="sub">그래프는 JavaScript가 필요합니다. 수치는 라인별 현황 표를 보세요.</p></noscript><div id="bars"></div></section>
+<section class="panel"><h2 id="trend-title">월간 추이</h2><div class="legend"><span><i class="sw" style="background:var(--c1)"></i>열연1라인</span><span><i class="sw" style="background:var(--c2)"></i>열연2라인</span><span><i class="sw" style="background:var(--c3)"></i>열연3라인</span></div><noscript><p class="sub">그래프는 JavaScript가 필요합니다. 수치는 라인별 현황 표를 보세요.</p></noscript><div id="trend"></div>
+<details class="js-only" hidden><summary>표로 보기</summary><div class="tblwrap" id="trend-table"></div></details></section>
+</div>
+<section class="panel"><h2>라인별 현황</h2><p class="hint js-only" hidden>행이나 막대를 클릭하면 그 라인의 로트별 상세가 열립니다.</p>
+<table><tr><th>라인</th><th>로트</th><th>계획량(톤)</th><th>생산량(톤)</th><th>달성률(%)</th><th>검사(로트)</th>
+<th>합격률(%)</th><th>불량중량(톤)</th><th>불량률(%)</th><th>비가동(분)</th></tr><tr data-line="열연1라인"><td><i class="sw" style="background:var(--c1)"></i>열연1라인</td><td>4</td><td>100.50</td><td>98.21</td><td>97.72</td><td>4</td><td>100.00</td><td>0.99</td><td>1.01</td><td>0</td></tr><tr data-line="열연2라인"><td><i class="sw" style="background:var(--c2)"></i>열연2라인</td><td>6</td><td>148.20</td><td>141.98</td><td class="breach">⚠ 95.80</td><td>6</td><td>100.00</td><td>6.09</td><td>4.29</td><td>126</td></tr><tr data-line="열연3라인"><td><i class="sw" style="background:var(--c3)"></i>열연3라인</td><td>5</td><td>117.70</td><td>114.00</td><td class="breach">⚠ 96.86</td><td>4</td><td>100.00</td><td>0.00</td><td>0.00</td><td class="breach">⚠ 150</td></tr><tr style="font-weight:700"><td>전체</td><td>15</td><td>366.40</td><td>354.19</td><td>96.67</td><td>14</td><td>100.00</td><td>7.08</td><td>2.00</td><td>276</td></tr></table></section>
+<section class="panel" id="lots" hidden><button type="button" class="close" id="lots-close">닫기 ✕</button>
+<h2 id="lots-title">로트별 상세</h2><p class="hint">로트별 달성률 점 · 빈 점은 집계 제외 로트 · ▶ 는 축 밖 값(글자는 원본 그대로) · 점에 마우스를 올리면 상세</p>
+<div id="lots-chart"></div><div class="tblwrap" style="max-height:none;margin-top:8px" id="lots-table"></div></section>
+<section class="alert" id="anomalies"><h2>⚠ 데이터 확인 필요 (7건)</h2><p class="lead">원본 값을 고치지 않고 그대로 보여 줍니다. <b>집계 제외</b> 로트는 카드·표·그래프 계산에서 빠졌고, <b>표시만</b> 항목은 원본 값 그대로 계산에 들어갔습니다.</p><table><tr><th class="l">규칙</th><th class="l">처리</th><th class="l">로트번호</th><th class="l">원본 값 (강조: 확인할 열)</th></tr><tr><td style="white-space:nowrap">⚠ 달성률 150% 초과</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0415</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> DP590</span><span class="kv"><b>로트번호</b> HR2611-0415</span><span class="kv"><b>목표두께(mm)</b> 5.9</span><span class="kv hit"><b>계획량(톤)</b> 24.7</span><span class="kv hit"><b>생산량(톤)</b> 24070.0</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 생산량 빈칸</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0416</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> DP590</span><span class="kv"><b>로트번호</b> HR2611-0416</span><span class="kv"><b>목표두께(mm)</b> 10.5</span><span class="kv"><b>계획량(톤)</b> 22.8</span><span class="kv hit"><b>생산량(톤)</b> (빈칸)</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 같은 로트 중복</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0427</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>로트번호</b> HR2611-0427</span><span class="kv"><b>목표두께(mm)</b> 3.0</span><span class="kv"><b>계획량(톤)</b> 20.5</span><span class="kv"><b>생산량(톤)</b> 20.29</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 같은 로트 중복</td><td style="white-space:nowrap"><span class="badge ex">집계 제외</span></td><td style="white-space:nowrap"><b>HR2611-0427</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> B조</span><span class="kv"><b>근무</b> 주간</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>로트번호</b> HR2611-0427</span><span class="kv"><b>목표두께(mm)</b> 3.0</span><span class="kv"><b>계획량(톤)</b> 20.5</span><span class="kv"><b>생산량(톤)</b> 20.29</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 불량이력 로트가 생산실적에 없음</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-1420</b></td><td><span class="kv"><b>발생일시</b> 2026-11-24 15:20</span><span class="kv hit"><b>로트번호</b> HR2611-1420</span><span class="kv"><b>라인</b> 열연1라인</span><span class="kv"><b>불량유형</b> 에지크랙</span><span class="kv"><b>불량중량(톤)</b> 0.85</span><span class="kv"><b>조치</b> 등급 하향(B급)</span></td></tr><tr><td style="white-space:nowrap">⚠ 검사결과 없음</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-0432</b></td><td><span class="kv"><b>일자</b> 2026-11-24</span><span class="kv"><b>라인</b> 열연3라인</span><span class="kv"><b>교대조</b> C조</span><span class="kv"><b>근무</b> 야간</span><span class="kv"><b>강종</b> SM355</span><span class="kv hit"><b>로트번호</b> HR2611-0432</span><span class="kv"><b>목표두께(mm)</b> 5.6</span><span class="kv"><b>계획량(톤)</b> 23.4</span><span class="kv"><b>생산량(톤)</b> 22.47</span><span class="kv"><b>비가동(분)</b> 0</span><span class="kv"><b>비가동사유</b> (빈칸)</span></td></tr><tr><td style="white-space:nowrap">⚠ 판정이 강종별규격과 불일치</td><td style="white-space:nowrap"><span class="badge fl">표시만</span></td><td style="white-space:nowrap"><b>HR2611-0422</b></td><td><span class="kv"><b>로트번호</b> HR2611-0422</span><span class="kv"><b>검사일</b> 2026-11-25</span><span class="kv"><b>강종</b> SS275</span><span class="kv hit"><b>목표두께(mm)</b> 7.5</span><span class="kv hit"><b>실측두께(mm)</b> 7.87</span><span class="kv hit"><b>인장강도(MPa)</b> 514.4</span><span class="kv hit"><b>판정</b> 합격</span></td></tr></table></section>
 <section class="panel"><h2>관리기준 이탈 (3건)</h2><table><tr><th>라인</th><th class="l">항목</th><th class="l">로트번호</th><th>실적</th><th class="l">기준</th></tr><tr><td>열연2라인</td><td class="l">달성률</td><td class="l">-</td><td class="breach">⚠ 95.80%</td><td class="l">≥ 97%</td></tr><tr><td>열연3라인</td><td class="l">달성률</td><td class="l">-</td><td class="breach">⚠ 96.86%</td><td class="l">≥ 97%</td></tr><tr><td>열연3라인</td><td class="l">비가동 사유 누락</td><td class="l">HR2611-0431</td><td class="breach">⚠ 150분</td><td class="l">120분 이상이면 사유 필수</td></tr></table></section>
 <div class="foot">
-집계 기준: 생산실적 일자 = 기준일인 로트. 합격률·불량률은 그 로트의 검사·불량 기록(기준일 이후 기록 포함)으로 계산.<br>
+집계 기준: 생산실적 일자 = 기준일인 로트. 합격률·불량률은 그 로트의 검사·불량 기록(기준일 이후 기록 포함)으로 계산. 월간 추이도 날마다 같은 규칙.<br>
 관리기준: 달성률·합격률은 목표 미만, 불량률은 관리한계 초과, 비가동은 120분 이상인데 사유가 없으면 이탈.<br>
-가상 데이터로 만든 예시입니다. 생성 2026-12-14 13:37 · make_dashboard.py
+모든 수치는 파이썬(make_dashboard.py)이 계산했고, 화면의 스크립트는 그리기만 합니다. 가상 데이터로 만든 예시입니다. 생성 2026-12-14 14:43
 </div>
-</div></div></body></html>
+</div>
+<div id="tip" role="tooltip" hidden></div></div>
+<script type="application/json" id="dash-data">{"date": "2026-11-24", "lines": ["열연1라인", "열연2라인", "열연3라인"], "metrics": ["달성률", "합격률", "불량률"], "ref_name": {"달성률": "목표", "합격률": "목표", "불량률": "관리한계"}, "cards": {"전체": {"생산량": {"t": "354.19", "d": "계획 366.40톤 · 15로트", "bad": false}, "달성률": {"t": "96.67", "d": "생산량 ÷ 계획량", "bad": false}, "합격률": {"t": "100.00", "d": "합격 14 / 검사 14로트", "bad": false}, "불량률": {"t": "2.00", "d": "불량 7.08톤 ÷ 생산량", "bad": false}}, "열연1라인": {"생산량": {"t": "98.21", "d": "계획 100.50톤 · 4로트", "bad": false}, "달성률": {"t": "97.72", "d": "생산량 ÷ 계획량 · 기준 ≥ 97%", "bad": false}, "합격률": {"t": "100.00", "d": "합격 4 / 검사 4로트 · 기준 ≥ 97%", "bad": false}, "불량률": {"t": "1.01", "d": "불량 0.99톤 ÷ 생산량 · 기준 ≤ 5%", "bad": false}}, "열연2라인": {"생산량": {"t": "141.98", "d": "계획 148.20톤 · 6로트", "bad": false}, "달성률": {"t": "95.80", "d": "생산량 ÷ 계획량 · 기준 ≥ 97%", "bad": true}, "합격률": {"t": "100.00", "d": "합격 6 / 검사 6로트 · 기준 ≥ 97%", "bad": false}, "불량률": {"t": "4.29", "d": "불량 6.09톤 ÷ 생산량 · 기준 ≤ 5%", "bad": false}}, "열연3라인": {"생산량": {"t": "114.00", "d": "계획 117.70톤 · 5로트", "bad": false}, "달성률": {"t": "96.86", "d": "생산량 ÷ 계획량 · 기준 ≥ 97%", "bad": true}, "합격률": {"t": "100.00", "d": "합격 4 / 검사 4로트 · 기준 ≥ 97%", "bad": false}, "불량률": {"t": "0.00", "d": "불량 0.00톤 ÷ 생산량 · 기준 ≤ 5%", "bad": false}}}, "line": {"열연1라인": {"달성률": {"v": 97.72139303482587, "t": "97.72", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "+0.72%p", "bad": false, "word": ""}, "합격률": {"v": 100.0, "t": "100.00", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "+3.00%p", "bad": false, "word": ""}, "불량률": {"v": 1.0080439873739946, "t": "1.01", "lim": 5, "kind": "max", "lim_t": "≤ 5%", "diff_t": "-3.99%p", "bad": false, "word": ""}}, "열연2라인": {"달성률": {"v": 95.80296896086372, "t": "95.80", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "-1.20%p", "bad": true, "word": "미달"}, "합격률": {"v": 100.0, "t": "100.00", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "+3.00%p", "bad": false, "word": ""}, "불량률": {"v": 4.289336526271305, "t": "4.29", "lim": 5, "kind": "max", "lim_t": "≤ 5%", "diff_t": "-0.71%p", "bad": false, "word": ""}}, "열연3라인": {"달성률": {"v": 96.85641461342396, "t": "96.86", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "-0.14%p", "bad": true, "word": "미달"}, "합격률": {"v": 100.0, "t": "100.00", "lim": 97, "kind": "min", "lim_t": "≥ 97%", "diff_t": "+3.00%p", "bad": false, "word": ""}, "불량률": {"v": 0.0, "t": "0.00", "lim": 5, "kind": "max", "lim_t": "≤ 5%", "diff_t": "-5.00%p", "bad": false, "word": ""}}}, "basis": {"열연1라인": ["계획 100.50톤 · 생산 98.21톤 · 4로트", "검사 4로트 · 합격 4로트", "불량 0.99톤 · 비가동 0분"], "열연2라인": ["계획 148.20톤 · 생산 141.98톤 · 6로트", "검사 6로트 · 합격 6로트", "불량 6.09톤 · 비가동 126분"], "열연3라인": ["계획 117.70톤 · 생산 114.00톤 · 5로트", "검사 4로트 · 합격 4로트", "불량 0.00톤 · 비가동 150분"]}, "bar_axis": {"달성률": {"min": 0.0, "max": 100, "ticks": [0.0, 20.0, 40.0, 60.0, 80.0, 100.0], "tick_t": ["0", "20", "40", "60", "80", "100"]}, "합격률": {"min": 0.0, "max": 100, "ticks": [0.0, 20.0, 40.0, 60.0, 80.0, 100.0], "tick_t": ["0", "20", "40", "60", "80", "100"]}, "불량률": {"min": 0.0, "max": 5, "ticks": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0], "tick_t": ["0", "1", "2", "3", "4", "5"]}}, "trend": {"dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24"], "labels": ["11-01", "11-02", "11-03", "11-04", "11-05", "11-06", "11-07", "11-08", "11-09", "11-10", "11-11", "11-12", "11-13", "11-14", "11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-21", "11-22", "11-23", "11-24"], "excluded": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "집계 제외 3로트: HR2611-0415, HR2611-0416, HR2611-0427"], "v": {"열연1라인": {"달성률": [97.73794808405437, 97.01427684667905, 96.81710213776724, 98.12096300645918, 97.89655172413792, 96.7842876165113, 97.09254143646409, 97.73597359735972, 98.24826717076243, 97.20414201183432, 97.26775956284155, 97.22993361496682, 96.2128541810643, 97.4426934097421, 97.94153471376369, 97.62773722627736, 97.76427703523693, 96.62127107652401, 96.5183752417795, 96.3671622495152, 96.83161953727506, 96.54289372599231, 97.45901639344261, 97.72139303482587], "합격률": [100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 83.33333333333334, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 100.0], "불량률": [0.8663209814088784, 0.0, 0.0, 0.0, 1.4089468122578375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.1636259158166928, 0.0, 0.0, 0.0, 0.0, 0.0, 2.371409485637942, 0.0, 0.0, 0.0, 0.0, 1.0080439873739946]}, "열연2라인": {"달성률": [97.2538226299694, 97.43932038834949, 97.40372670807454, 98.14735336194563, 97.48241912798876, 98.38548185231538, 95.58823529411764, 97.97496318114874, 98.09462086843808, 96.90863579474342, 97.75898520084566, 97.40825688073393, 97.7160927617709, 97.52675386444709, 98.35763622409827, 97.39517153748412, 97.671809256662, 97.27162734422261, 96.79692951849269, 97.6059050064185, 98.66327180140037, 93.7281795511222, 94.20279720279719, 95.80296896086372], "합격률": [100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], "불량률": [0.0, 0.0, 0.0, 0.0, 0.0, 1.3611499809184584, 0.0, 0.0, 0.0, 0.0, 1.578719723183391, 0.0, 1.5102481121898599, 0.0, 0.0, 1.2459230267449446, 1.1487650775416427, 0.7525343615896511, 0.0, 0.0, 0.49032258064516127, 3.6783291206598387, 4.194194937272661, 4.289336526271305]}, "열연3라인": {"달성률": [97.58306188925083, 97.24519940915806, 96.7183908045977, 97.40431454418929, 97.64900662251655, 97.77454545454547, 98.43003412969284, 97.9638637943016, 96.97027197975963, 97.86929884275017, 96.41304347826089, 96.36198547215497, 98.70762711864408, 97.11803475134812, 97.38412698412698, 97.16577540106951, 96.82131661442007, 97.97619047619047, 98.01923076923077, 97.48340374170188, 97.4573055028463, 97.62117346938776, 97.96091205211724, 96.85641461342396], "합격률": [100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 83.33333333333334, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], "불량률": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.7022770802298361, 0.0, 1.3771996939556237, 0.0, 0.9359884414850179, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.294879340788699, 1.3495945025691822, 0.0, 0.0, 1.3367027997605907, 0.0]}}, "t": {"열연1라인": {"달성률": ["97.74", "97.01", "96.82", "98.12", "97.90", "96.78", "97.09", "97.74", "98.25", "97.20", "97.27", "97.23", "96.21", "97.44", "97.94", "97.63", "97.76", "96.62", "96.52", "96.37", "96.83", "96.54", "97.46", "97.72"], "합격률": ["100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "83.33", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "100.00"], "불량률": ["0.87", "0.00", "0.00", "0.00", "1.41", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "1.16", "0.00", "0.00", "0.00", "0.00", "0.00", "2.37", "0.00", "0.00", "0.00", "0.00", "1.01"]}, "열연2라인": {"달성률": ["97.25", "97.44", "97.40", "98.15", "97.48", "98.39", "95.59", "97.97", "98.09", "96.91", "97.76", "97.41", "97.72", "97.53", "98.36", "97.40", "97.67", "97.27", "96.80", "97.61", "98.66", "93.73", "94.20", "95.80"], "합격률": ["100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00"], "불량률": ["0.00", "0.00", "0.00", "0.00", "0.00", "1.36", "0.00", "0.00", "0.00", "0.00", "1.58", "0.00", "1.51", "0.00", "0.00", "1.25", "1.15", "0.75", "0.00", "0.00", "0.49", "3.68", "4.19", "4.29"]}, "열연3라인": {"달성률": ["97.58", "97.25", "96.72", "97.40", "97.65", "97.77", "98.43", "97.96", "96.97", "97.87", "96.41", "96.36", "98.71", "97.12", "97.38", "97.17", "96.82", "97.98", "98.02", "97.48", "97.46", "97.62", "97.96", "96.86"], "합격률": ["100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "83.33", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00", "100.00"], "불량률": ["0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.70", "0.00", "1.38", "0.00", "0.94", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "1.29", "1.35", "0.00", "0.00", "1.34", "0.00"]}}, "bad": {"열연1라인": {"달성률": [false, false, true, false, false, true, false, false, false, false, false, false, true, false, false, false, false, true, true, true, true, true, false, false], "합격률": [false, false, true, false, false, false, true, false, true, false, false, false, false, true, false, false, false, false, true, false, false, false, false, false], "불량률": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]}, "열연2라인": {"달성률": [false, false, false, false, false, false, true, false, false, true, false, false, false, false, false, false, false, false, true, false, false, true, true, true], "합격률": [false, false, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], "불량률": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]}, "열연3라인": {"달성률": [false, false, true, false, false, false, false, false, true, false, true, true, false, false, false, false, true, false, false, false, false, false, false, true], "합격률": [false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false], "불량률": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]}}}, "trend_axis": {"달성률": {"min": 93.0, "max": 99.0, "ticks": [93.0, 94.0, 95.0, 96.0, 97.0, 98.0, 99.0], "tick_t": ["93", "94", "95", "96", "97", "98", "99"]}, "합격률": {"min": 80, "max": 105, "ticks": [80, 85, 90, 95, 100, 105], "tick_t": ["80", "85", "90", "95", "100", "105"]}, "불량률": {"min": 0, "max": 6, "ticks": [0, 1, 2, 3, 4, 5, 6], "tick_t": ["0", "1", "2", "3", "4", "5", "6"]}}, "lot_axis": {"min": 87.5, "max": 102.5, "ticks": [87.5, 90.0, 92.5, 95.0, 97.5, 100.0, 102.5], "tick_t": ["87.5", "90", "92.5", "95", "97.5", "100", "102.5"]}, "lots": {"열연1라인": [{"lot": "HR2611-0415", "shift": "B조 주간", "grade": "DP590", "plan": "24.7", "made": "24070.0", "rate_v": 97449.3927125506, "rate_t": "97,449.39", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["달성률 150% 초과"], "excluded": true, "clip": "hi"}, {"lot": "HR2611-0416", "shift": "B조 주간", "grade": "DP590", "plan": "22.8", "made": "(빈칸)", "rate_v": null, "rate_t": "-", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["생산량 빈칸"], "excluded": true, "clip": ""}, {"lot": "HR2611-0417", "shift": "B조 주간", "grade": "DP590", "plan": "26.6", "made": "26.09", "rate_v": 98.08270676691728, "rate_t": "98.08", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0418", "shift": "C조 야간", "grade": "SPHC", "plan": "27.6", "made": "26.7", "rate_v": 96.73913043478261, "rate_t": "96.74", "judge": "합격", "bad": "0.99", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0419", "shift": "C조 야간", "grade": "SS275", "plan": "18.0", "made": "17.87", "rate_v": 99.27777777777779, "rate_t": "99.28", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0420", "shift": "C조 야간", "grade": "SPHC", "plan": "28.3", "made": "27.55", "rate_v": 97.34982332155478, "rate_t": "97.35", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}], "열연2라인": [{"lot": "HR2611-0421", "shift": "B조 주간", "grade": "DP590", "plan": "26.7", "made": "26.64", "rate_v": 99.7752808988764, "rate_t": "99.78", "judge": "합격", "bad": "1.96", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0422", "shift": "B조 주간", "grade": "SS275", "plan": "23.1", "made": "22.45", "rate_v": 97.18614718614718, "rate_t": "97.19", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["판정이 강종별규격과 불일치"], "excluded": false, "clip": ""}, {"lot": "HR2611-0423", "shift": "B조 주간", "grade": "SPHC", "plan": "21.3", "made": "20.33", "rate_v": 95.44600938967135, "rate_t": "95.45", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0424", "shift": "C조 야간", "grade": "SS275", "plan": "18.9", "made": "18.57", "rate_v": 98.25396825396825, "rate_t": "98.25", "judge": "합격", "bad": "1.27", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0425", "shift": "C조 야간", "grade": "SPHC", "plan": "31.6", "made": "30.21", "rate_v": 95.60126582278481, "rate_t": "95.60", "judge": "합격", "bad": "1.64", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0426", "shift": "C조 야간", "grade": "SS275", "plan": "26.6", "made": "23.78", "rate_v": 89.3984962406015, "rate_t": "89.40", "judge": "합격", "bad": "1.22", "dt": 126, "reason": "롤 교체 지연", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}], "열연3라인": [{"lot": "HR2611-0427", "shift": "B조 주간", "grade": "SS275", "plan": "20.5", "made": "20.29", "rate_v": 98.97560975609755, "rate_t": "98.98", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["같은 로트 중복"], "excluded": true, "clip": ""}, {"lot": "HR2611-0428", "shift": "B조 주간", "grade": "DP590", "plan": "21.2", "made": "20.41", "rate_v": 96.27358490566039, "rate_t": "96.27", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0429", "shift": "B조 주간", "grade": "SS275", "plan": "22.6", "made": "22.16", "rate_v": 98.05309734513273, "rate_t": "98.05", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0430", "shift": "C조 야간", "grade": "SS275", "plan": "28.3", "made": "27.85", "rate_v": 98.40989399293287, "rate_t": "98.41", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0431", "shift": "C조 야간", "grade": "SM355", "plan": "22.2", "made": "21.11", "rate_v": 95.0900900900901, "rate_t": "95.09", "judge": "합격", "bad": "-", "dt": 150, "reason": "", "dt_bad": true, "flags": [], "excluded": false, "clip": ""}, {"lot": "HR2611-0432", "shift": "C조 야간", "grade": "SM355", "plan": "23.4", "made": "22.47", "rate_v": 96.02564102564102, "rate_t": "96.03", "judge": "검사 없음", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["검사결과 없음"], "excluded": false, "clip": ""}, {"lot": "HR2611-0427", "shift": "B조 주간", "grade": "SS275", "plan": "20.5", "made": "20.29", "rate_v": 98.97560975609755, "rate_t": "98.98", "judge": "합격", "bad": "-", "dt": 0, "reason": "", "dt_bad": false, "flags": ["같은 로트 중복"], "excluded": true, "clip": ""}]}}</script>
+<script>
+(function(){
+var D = JSON.parse(document.getElementById('dash-data').textContent);
+var LINES = D.lines, ALL = '전체';
+var st = {metric: D.metrics[0], line: ALL};
+var tip = document.getElementById('tip');
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function col(ln){ return 'var(--c' + (LINES.indexOf(ln) + 1) + ')'; }
+function sw(ln){ return '<i class="sw" style="background:' + col(ln) + '"></i>'; }
+
+// ---- 툴팁
+function placeTip(x, y){
+  var p = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  var L = x + p, T = y + p;
+  if (L + w > innerWidth - 8) L = x - w - p;
+  if (T + h > innerHeight - 8) T = y - h - p;
+  tip.style.left = Math.max(8, L) + 'px'; tip.style.top = Math.max(8, T) + 'px';
+}
+function showTip(html, ev){ tip.innerHTML = html; tip.hidden = false; placeTip(ev.clientX, ev.clientY); }
+function showTipAt(html, el){ var r = el.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false; placeTip(r.right, r.top); }
+function hideTip(){ tip.hidden = true; }
+function bindHit(el, htmlFn, onAct){
+  el.addEventListener('mousemove', function(ev){ showTip(htmlFn(), ev); });
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('focus', function(){ showTipAt(htmlFn(), el); });
+  el.addEventListener('blur', hideTip);
+  if (onAct){
+    el.addEventListener('click', onAct);
+    el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); onAct(); } });
+  }
+}
+function lineTip(ln){
+  var r = D.line[ln][st.metric];
+  return '<div class="tt-h">' + sw(ln) + esc(ln) + '</div>' +
+    '<div class="tt-v">' + esc(st.metric) + ' <b>' + esc(r.t) + '%</b>' + (r.bad ? ' <span class="tt-bad">⚠ ' + esc(r.word) + '</span>' : '') + '</div>' +
+    '<div class="tt-s">기준 ' + esc(r.lim_t) + ' · 차이 ' + esc(r.diff_t) + '</div>' +
+    '<div class="tt-s">' + D.basis[ln].map(esc).join('<br>') + '</div>' +
+    '<div class="tt-hint">' + (st.line === ln ? '클릭하면 선택 해제' : '클릭하면 로트별 상세') + '</div>';
+}
+function barPath(x, y, w, h){
+  var r = 4;
+  if (w <= r) return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(w, 0) + '" height="' + h + '"/>';
+  return '<path d="M' + x + ',' + y + 'h' + (w - r) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + 'v' + (h - 2 * r) +
+    'a' + r + ',' + r + ' 0 0 1 -' + r + ',' + r + 'h-' + (w - r) + 'z"/>';
+}
+
+// ---- 상태 변경
+function setMetric(m){ st.metric = m; render(); }
+function setLine(ln){ st.line = (st.line === ln) ? ALL : ln; render(); }
+document.querySelectorAll('[data-set-metric]').forEach(function(b){ b.addEventListener('click', function(){ setMetric(b.dataset.setMetric); }); });
+document.querySelectorAll('[data-set-line]').forEach(function(b){ b.addEventListener('click', function(){ st.line = b.dataset.setLine; render(); }); });
+document.querySelectorAll('tr[data-line]').forEach(function(tr){
+  tr.tabIndex = 0;
+  tr.addEventListener('click', function(){ setLine(tr.dataset.line); });
+  tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); setLine(tr.dataset.line); } });
+});
+document.getElementById('lots-close').addEventListener('click', function(){ st.line = ALL; render(); });
+
+// ---- 카드·표
+function renderCards(){
+  var c = D.cards[st.line];
+  document.getElementById('scope').innerHTML = '보는 범위: <b>' + (st.line === ALL ? '전체 라인' : sw(st.line) + esc(st.line)) + '</b>';
+  document.querySelectorAll('.card[data-card]').forEach(function(el){
+    var x = c[el.dataset.card];
+    var v = el.querySelector('[data-v]');
+    v.textContent = x.t;
+    v.parentNode.classList.toggle('breach', !!x.bad);
+    el.querySelector('.d').textContent = (x.bad ? '⚠ ' : '') + x.d;
+  });
+  document.querySelectorAll('[data-set-metric]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.setMetric === st.metric); });
+  document.querySelectorAll('[data-set-line]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.setLine === st.line); });
+  document.querySelectorAll('tr[data-line]').forEach(function(tr){
+    var on = tr.dataset.line === st.line;
+    tr.classList.toggle('sel', on);
+    tr.classList.toggle('dim', st.line !== ALL && !on);
+    tr.setAttribute('aria-selected', on);
+  });
+}
+
+// ---- 라인별 막대
+function renderBars(){
+  var m = st.metric, A = D.bar_axis[m];
+  var W = 560, L = 84, R = 150, T = 34, RH = 50, BH = 24, pw = W - L - R, H = T + RH * LINES.length + 28;
+  function sx(v){ return L + pw * (Math.min(v, A.max) - A.min) / (A.max - A.min); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="라인별 ' + esc(m) + ' 막대그래프">';
+  A.ticks.forEach(function(t, i){
+    var x = sx(t);
+    s += '<line x1="' + x + '" y1="' + (T - 6) + '" x2="' + x + '" y2="' + (H - 22) + '" stroke="var(--grid)"/>' +
+      '<text x="' + x + '" y="' + (H - 6) + '" font-size="11" fill="var(--text-secondary)" text-anchor="middle">' + esc(A.tick_t[i]) + '%</text>';
+  });
+  var labels = '', lims = {};
+  LINES.forEach(function(ln, i){
+    var r = D.line[ln][m], y = T + RH * i + (RH - BH) / 2, cy = y + BH / 2 + 4;
+    var dim = st.line !== ALL && st.line !== ln;
+    lims[r.lim] = 1;
+    s += '<g class="hit" data-line="' + esc(ln) + '" tabindex="0" role="button" aria-pressed="' + (st.line === ln) + '" aria-label="' +
+      esc(ln + ' ' + m + ' ' + r.t + '%' + (r.bad ? ' ' + r.word : '')) + '" opacity="' + (dim ? 0.3 : 1) + '">' +
+      '<rect x="0" y="' + (y - 12) + '" width="' + W + '" height="' + (BH + 24) + '" fill="transparent"/>' +
+      '<text x="' + (L - 10) + '" y="' + cy + '" font-size="13" fill="var(--text-primary)" text-anchor="end"' + (st.line === ln ? ' font-weight="700"' : '') + '>' + esc(ln) + '</text>';
+    if (r.v !== null) s += '<g fill="' + col(ln) + '">' + barPath(sx(A.min), y, sx(r.v) - sx(A.min), BH) + '</g>';
+    s += '</g>';
+    var lx = (r.v !== null ? sx(r.v) : sx(A.min)) + 8;
+    var lab = esc(r.t) + '%';
+    if (r.bad) lab = '<tspan fill="var(--critical)" font-weight="700">⚠ </tspan>' + lab + '<tspan fill="var(--critical)" font-weight="700"> ' + esc(r.word) + '</tspan>';
+    labels += '<text x="' + lx + '" y="' + cy + '" font-size="13" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="4" paint-order="stroke" pointer-events="none" opacity="' + (dim ? 0.4 : 1) + '">' + lab + '</text>';
+  });
+  Object.keys(lims).forEach(function(lim){
+    var x = sx(+lim);
+    s += '<line x1="' + x + '" y1="' + (T - 8) + '" x2="' + x + '" y2="' + (H - 22) + '" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"/>' +
+      '<text x="' + x + '" y="' + (T - 14) + '" font-size="11" fill="var(--text-secondary)" text-anchor="middle">' + esc(D.ref_name[m]) + ' ' + esc(lim) + '%</text>';
+  });
+  s += '<line x1="' + sx(A.min) + '" y1="' + (T - 6) + '" x2="' + sx(A.min) + '" y2="' + (H - 22) + '" stroke="var(--text-secondary)"/>' + labels + '</svg>';
+  var box = document.getElementById('bars');
+  box.innerHTML = s;
+  document.getElementById('bars-title').textContent = '라인별 ' + m;
+  box.querySelectorAll('.hit').forEach(function(g){
+    var ln = g.dataset.line;
+    bindHit(g, function(){ return lineTip(ln); }, function(){ setLine(ln); });
+  });
+}
+
+// ---- 월간 추이
+var trendIdx = D.trend.dates.length - 1;
+function renderTrend(){
+  var m = st.metric, A = D.trend_axis[m], TR = D.trend, n = TR.dates.length;
+  var W = 560, L = 44, R = 18, T = 22, B = 30, H = 250, pw = W - L - R, ph = H - T - B;
+  function sx(i){ return n === 1 ? L + pw / 2 : L + pw * i / (n - 1); }
+  function sy(v){ return T + ph * (1 - (v - A.min) / (A.max - A.min)); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="라인별 ' + esc(m) + ' 월간 추이">';
+  A.ticks.forEach(function(t, i){
+    var y = sy(t);
+    s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="var(--grid)"/>' +
+      '<text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="11" fill="var(--text-secondary)" text-anchor="end">' + esc(A.tick_t[i]) + '%</text>';
+  });
+  var every = Math.max(1, Math.ceil(n / 8));
+  TR.labels.forEach(function(lb, i){
+    if (i % every === 0 || i === n - 1)
+      s += '<text x="' + sx(i) + '" y="' + (H - 8) + '" font-size="11" fill="var(--text-secondary)" text-anchor="middle">' + esc(lb) + '</text>';
+  });
+  var lims = {};
+  LINES.forEach(function(ln){ lims[D.line[ln][m].lim] = 1; });
+  Object.keys(lims).forEach(function(lim){
+    var y = sy(+lim);
+    s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+      '<text x="' + (W - R) + '" y="' + (y - 5) + '" font-size="11" fill="var(--text-secondary)" text-anchor="end" stroke="var(--surface-1)" stroke-width="3" paint-order="stroke">' + esc(D.ref_name[m]) + ' ' + esc(lim) + '%</text>';
+  });
+  var order = LINES.slice();
+  if (st.line !== ALL){ order.splice(order.indexOf(st.line), 1); order.push(st.line); }
+  order.forEach(function(ln){
+    var vs = TR.v[ln][m], d = '', pen = false;
+    vs.forEach(function(v, i){
+      if (v === null){ pen = false; return; }
+      d += (pen ? 'L' : 'M') + sx(i) + ',' + sy(v); pen = true;
+    });
+    var dim = st.line !== ALL && st.line !== ln;
+    s += '<path d="' + d + '" fill="none" stroke="' + col(ln) + '" stroke-width="' + (st.line === ln ? 3 : 2) + '" stroke-linejoin="round" stroke-linecap="round" opacity="' + (dim ? 0.2 : 1) + '"/>';
+    var last = vs[n - 1];
+    if (last !== null) s += '<circle cx="' + sx(n - 1) + '" cy="' + sy(last) + '" r="4" fill="' + col(ln) + '" stroke="var(--surface-1)" stroke-width="2" opacity="' + (dim ? 0.2 : 1) + '"/>';
+  });
+  s += '<g id="xh" pointer-events="none" visibility="hidden"><line id="xh-l" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--text-secondary)" stroke-width="1"/><g id="xh-d"></g></g>' +
+    '<rect id="xh-hit" class="hit" tabindex="0" aria-label="날짜별 값 보기 (좌우 화살표)" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/></svg>';
+  var box = document.getElementById('trend');
+  box.innerHTML = s;
+  document.getElementById('trend-title').textContent = '라인별 ' + m + ' 월간 추이 (' + TR.labels[0] + ' ~ ' + TR.labels[n - 1] + ')';
+  var svg = box.querySelector('svg'), hit = document.getElementById('xh-hit');
+  function point(i, ev){
+    trendIdx = i;
+    var x = sx(i), dots = '';
+    document.getElementById('xh-l').setAttribute('x1', x); document.getElementById('xh-l').setAttribute('x2', x);
+    LINES.forEach(function(ln){
+      var v = TR.v[ln][m][i];
+      if (v !== null && (st.line === ALL || st.line === ln))
+        dots += '<circle cx="' + x + '" cy="' + sy(v) + '" r="4.5" fill="' + col(ln) + '" stroke="var(--surface-1)" stroke-width="2"/>';
+    });
+    document.getElementById('xh-d').innerHTML = dots;
+    document.getElementById('xh').setAttribute('visibility', 'visible');
+    var rows = LINES.map(function(ln){
+      var bad = TR.bad[ln][m][i], dim = st.line !== ALL && st.line !== ln;
+      return '<tr style="opacity:' + (dim ? 0.45 : 1) + '"><td>' + sw(ln) + esc(ln) + '</td><td style="text-align:right"><b>' + esc(TR.t[ln][m][i]) + '%</b></td><td>' +
+        (bad ? '<span class="tt-bad">⚠</span>' : '') + '</td></tr>';
+    }).join('');
+    var html = '<div class="tt-h">' + esc(TR.dates[i]) + ' ' + esc(m) + '</div><table>' + rows + '</table>' +
+      '<div class="tt-s">기준 ' + esc(D.line[LINES[0]][m].lim_t) + '</div>' +
+      (TR.excluded[i] ? '<div class="tt-s">⚠ ' + esc(TR.excluded[i]) + '</div>' : '');
+    if (ev) showTip(html, ev); else showTipAt(html, document.getElementById('xh-l'));
+  }
+  hit.addEventListener('mousemove', function(ev){
+    var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+    var i = n === 1 ? 0 : Math.round((x - L) / pw * (n - 1));
+    point(Math.max(0, Math.min(n - 1, i)), ev);
+  });
+  hit.addEventListener('mouseleave', function(){ document.getElementById('xh').setAttribute('visibility', 'hidden'); hideTip(); });
+  hit.addEventListener('focus', function(){ point(trendIdx, null); });
+  hit.addEventListener('blur', function(){ document.getElementById('xh').setAttribute('visibility', 'hidden'); hideTip(); });
+  hit.addEventListener('keydown', function(ev){
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight'){
+      ev.preventDefault();
+      point(Math.max(0, Math.min(n - 1, trendIdx + (ev.key === 'ArrowLeft' ? -1 : 1))), null);
+    }
+  });
+  // 표로 보기
+  var th = '<tr><th class="l">일자</th>' + LINES.map(function(ln){ return '<th>' + esc(ln) + '</th>'; }).join('') + '</tr>';
+  var tb = TR.dates.map(function(dt, i){
+    return '<tr><td>' + esc(dt) + '</td>' + LINES.map(function(ln){
+      var bad = TR.bad[ln][m][i];
+      return '<td' + (bad ? ' class="breach"' : '') + '>' + (bad ? '⚠ ' : '') + esc(TR.t[ln][m][i]) + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('trend-table').innerHTML = '<table>' + th + tb + '</table>';
+}
+
+// ---- 로트별 상세
+function lotTip(l){
+  return '<div class="tt-h">' + esc(l.lot) + '</div>' +
+    '<div class="tt-v">달성률 <b>' + esc(l.rate_t) + '%</b></div>' +
+    '<div class="tt-s">' + esc(l.shift) + ' · ' + esc(l.grade) + '<br>계획 ' + esc(l.plan) + '톤 · 생산 ' + esc(l.made) + '톤<br>판정 ' + esc(l.judge) +
+    ' · 불량 ' + esc(l.bad) + '톤 · 비가동 ' + esc(l.dt) + '분' + (l.reason ? ' (' + esc(l.reason) + ')' : '') + '</div>' +
+    (l.dt_bad ? '<div class="tt-bad">⚠ 비가동 사유 누락 (관리기준)</div>' : '') +
+    (l.flags.length ? '<div class="tt-bad">⚠ 데이터 확인 필요: ' + l.flags.map(esc).join(', ') + (l.excluded ? ' (집계 제외)' : '') + '</div>' : '');
+}
+function renderLots(){
+  var panel = document.getElementById('lots');
+  if (st.line === ALL){ panel.hidden = true; return; }
+  panel.hidden = false;
+  var ln = st.line, lots = D.lots[ln], A = D.lot_axis, lim = D.line[ln]['달성률'].lim;
+  document.getElementById('lots-title').innerHTML = sw(ln) + esc(ln) + ' 로트별 상세 (' + esc(D.date) + ' 생산, ' + lots.length + '행)';
+  // 점 그래프: 축은 값 구간에 맞춤(0 기준 아님). 축 밖 값은 가장자리 화살표 + 원본 값 글자
+  var W = 1040, L = 110, R = 300, T = 30, RH = 30, pw = W - L - R, H = T + RH * lots.length + 26;
+  function sx(v){ return L + pw * (Math.max(A.min, Math.min(v, A.max)) - A.min) / (A.max - A.min); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(ln) + ' 로트별 달성률">';
+  A.ticks.forEach(function(t, i){
+    var x = sx(t);
+    s += '<line x1="' + x + '" y1="' + (T - 6) + '" x2="' + x + '" y2="' + (H - 22) + '" stroke="var(--grid)"/>' +
+      '<text x="' + x + '" y="' + (H - 6) + '" font-size="11" fill="var(--text-secondary)" text-anchor="middle">' + esc(A.tick_t[i]) + '%</text>';
+  });
+  var x0 = sx(lim);
+  s += '<line x1="' + x0 + '" y1="' + (T - 8) + '" x2="' + x0 + '" y2="' + (H - 22) + '" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"/>' +
+    '<text x="' + x0 + '" y="' + (T - 14) + '" font-size="11" fill="var(--text-secondary)" text-anchor="middle">목표 ' + esc(lim) + '%</text>';
+  var labels = '', xr = L + pw;
+  lots.forEach(function(l, i){
+    var cy = T + RH * i + RH / 2;
+    s += '<g class="hit" data-i="' + i + '" tabindex="0" aria-label="' + esc(l.lot + ' 달성률 ' + l.rate_t + '%') + '">' +
+      '<rect x="0" y="' + (cy - RH / 2) + '" width="' + W + '" height="' + RH + '" fill="transparent"/>' +
+      '<line x1="' + L + '" y1="' + cy + '" x2="' + xr + '" y2="' + cy + '" stroke="var(--grid)" stroke-dasharray="2 3"/>' +
+      '<text x="' + (L - 10) + '" y="' + (cy + 4) + '" font-size="12" fill="var(--text-primary)" text-anchor="end">' + esc(l.lot) + '</text>';
+    var px = null;
+    if (l.rate_v !== null){
+      px = sx(l.rate_v);
+      if (l.clip === 'hi') s += '<path d="M' + (px - 9) + ',' + (cy - 6) + 'L' + px + ',' + cy + 'L' + (px - 9) + ',' + (cy + 6) + 'z" fill="var(--critical)"/>';
+      else if (l.clip === 'lo') s += '<path d="M' + (px + 9) + ',' + (cy - 6) + 'L' + px + ',' + cy + 'L' + (px + 9) + ',' + (cy + 6) + 'z" fill="var(--critical)"/>';
+      else s += '<circle cx="' + px + '" cy="' + cy + '" r="5" fill="' + (l.excluded ? 'var(--surface-1)' : col(ln)) + '" stroke="' + col(ln) + '" stroke-width="2"/>';
+    }
+    s += '</g>';
+    var lab = esc(l.rate_t) + (l.rate_v !== null ? '%' : '');
+    if (l.clip) lab += ' (축 밖)';
+    if (l.flags.length) lab = '<tspan fill="var(--critical)" font-weight="700">⚠ </tspan>' + lab + '<tspan fill="var(--critical)"> ' + esc(l.flags.join(', ')) + (l.excluded ? ' · 집계 제외' : '') + '</tspan>';
+    labels += '<text x="' + (xr + 14) + '" y="' + (cy + 4) + '" font-size="12" fill="var(--text-primary)" pointer-events="none">' + lab + '</text>';
+  });
+  s += '<line x1="' + L + '" y1="' + (T - 6) + '" x2="' + L + '" y2="' + (H - 22) + '" stroke="var(--text-secondary)"/>' + labels + '</svg>';
+  var box = document.getElementById('lots-chart');
+  box.innerHTML = s;
+  box.querySelectorAll('.hit').forEach(function(g){ var l = lots[+g.dataset.i]; bindHit(g, function(){ return lotTip(l); }, null); });
+  var rows = lots.map(function(l){
+    return '<tr class="' + (l.flags.length || l.dt_bad ? 'warnrow' : '') + '"><td>' + esc(l.lot) + '</td><td class="l">' + esc(l.shift) + '</td><td class="l">' + esc(l.grade) +
+      '</td><td>' + esc(l.plan) + '</td><td>' + esc(l.made) + '</td><td>' + esc(l.rate_t) + '</td><td class="l">' + esc(l.judge) + '</td><td>' + esc(l.bad) +
+      '</td><td' + (l.dt_bad ? ' class="breach"' : '') + '>' + (l.dt_bad ? '⚠ ' : '') + esc(l.dt) + '</td><td class="l">' + esc(l.reason) + '</td><td class="flag">' +
+      [l.flags.length ? '⚠ ' + l.flags.map(esc).join(', ') + (l.excluded ? ' (집계 제외)' : '') : '', l.dt_bad ? '⚠ 비가동 사유 누락' : ''].filter(Boolean).join('<br>') + '</td></tr>';
+  }).join('');
+  document.getElementById('lots-table').innerHTML = '<table><tr><th>로트번호</th><th class="l">교대</th><th class="l">강종</th><th>계획(톤)</th><th>생산(톤)</th><th>달성률(%)</th>' +
+    '<th class="l">판정</th><th>불량(톤)</th><th>비가동(분)</th><th class="l">비가동사유</th><th class="l">데이터 확인</th></tr>' + rows + '</table>';
+}
+
+function render(){ hideTip(); renderCards(); renderBars(); renderTrend(); renderLots(); }
+document.getElementById('js-on').hidden = false;
+document.querySelectorAll('.js-only').forEach(function(el){ el.hidden = false; });
+render();
+})();
+</script>
+</body></html>

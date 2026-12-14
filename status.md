@@ -10,6 +10,7 @@
 | 4. 검산 | ✅ 완료 | `도구/check_dashboard.py` (openpyxl 행 루프로 독립 재계산 → HTML 대조). 11-24 전 항목 통과, 11-01~11-24 24일 모두 통과, 변조 테스트에서 FAIL 검출 확인 |
 | 5. git 초기화와 첫 커밋 | ✅ 완료 | 커밋 fff8a61 (main), 8개 파일, 데이터/·xlsx 0건. 작성자 이동근 / GitHub noreply 이메일. 비밀값 점검 통과 |
 | 6. GitHub Pages 공개 | ✅ 완료 | 저장소 https://github.com/gosgmwoigzajksm/dlehdrms (공개, main) · Pages https://gosgmwoigzajksm.github.io/dlehdrms/ (main /docs, HTTP 200, 커밋 파일과 동일, 화면 확인) |
+| 7. 인터랙티브 그래프 | ✅ 완료 | 지표·라인 필터, 카드형 툴팁, 라인 선택→로트별 상세(점 그래프), 월간 추이(세로선 툴팁·키보드 ←→·표로 보기). JS 는 그리기만, 값은 HTML 안 JSON(파이썬 계산). 검산 24일 통과, 변조 4종 검출 확인 |
 
 ## 지금 막힌 것
 - 없음 (plan 승인, prd.md §8 결정 완료 — 2026-12-14)
@@ -44,6 +45,7 @@
 - 2026-12-14: 5단계 — .gitignore, git init, gh 설치·로그인, 전역 git 이름/이메일 설정, 첫 커밋
 - 2026-12-14: 공개 저장소 gosgmwoigzajksm/dlehdrms 생성·push (원격에 데이터/·xlsx 0건 확인)
 - 2026-12-14: 6단계 — GitHub Pages(main /docs) 공개, 전체 단계 완료
+- 2026-12-14: 7단계 — 인터랙티브 그래프. 검산기 확장: JSON 값(카드 4범위, 막대 9개, 추이 216개, 로트 19행) 독립 재계산 대조, 인라인 script 2개만 허용·script src/fetch 금지. 변조 테스트(추이 값·로트 원본·카드·script src) 모두 FAIL 검출. 라이트/다크/JS 끔 화면 확인
 
 ## 다시 만들 때
 1. `python 도구/make_dashboard.py YYYY-MM-DD` → 2. `python 도구/check_dashboard.py YYYY-MM-DD` 통과 확인 → 3. `git add docs/index.html && git commit && git push` (Pages 자동 재배포 1~2분)
