@@ -30,7 +30,7 @@
 - HTML에 `http://`·`https://`·`<script src`·`<link` 외부 참조가 없는지 검사
 - **완료 조건**: 불일치 0건, 결과를 status.md에 기록
 
-## 단계 5. git 초기화와 첫 커밋
+## 단계 5. git 초기화와 첫 커밋 ✅
 - `.gitignore` 작성: `데이터/`, `__pycache__/`, `*.xlsx` 등
 - `git init` → `git status`로 `데이터/` 미포함 확인 → 첫 커밋
 - 비밀값이 어떤 파일에도 없는지 확인
