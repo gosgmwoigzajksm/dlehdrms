@@ -36,7 +36,7 @@
 - 비밀값이 어떤 파일에도 없는지 확인
 - **완료 조건**: 커밋에 prd/plan/status/CLAUDE.md, 도구/, docs/, .gitignore만 포함
 
-## 단계 6. GitHub Pages 공개
+## 단계 6. GitHub Pages 공개 ✅
 - **사용자 확인 후** 원격 저장소 생성·push (공개 행위이므로)
 - 공개 전 확인: 데이터가 가상 데이터인지 (prd.md §8-6)
 - Pages 설정: branch `main`, folder `/docs`
