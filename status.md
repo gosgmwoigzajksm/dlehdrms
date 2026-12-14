@@ -9,7 +9,7 @@
 | 3. HTML 생성 | ✅ 완료 | `docs/index.html` 17KB 단일 파일, 외부 참조 0개, 인라인 SVG 막대 2개, 라이트/다크 모드. 헤드리스 Chrome 스크린샷으로 표시 확인 |
 | 4. 검산 | ✅ 완료 | `도구/check_dashboard.py` (openpyxl 행 루프로 독립 재계산 → HTML 대조). 11-24 전 항목 통과, 11-01~11-24 24일 모두 통과, 변조 테스트에서 FAIL 검출 확인 |
 | 5. git 초기화와 첫 커밋 | ✅ 완료 | 커밋 fff8a61 (main), 8개 파일, 데이터/·xlsx 0건. 작성자 이동근 / GitHub noreply 이메일. 비밀값 점검 통과 |
-| 6. GitHub Pages 공개 | ⬜ 다음 | gh 2.106.1 설치·로그인 완료(계정 gosgmwoigzajksm). 저장소 이름·공개 여부 사용자 확인 대기 |
+| 6. GitHub Pages 공개 | 🔶 진행 중 | 공개 저장소 생성·push 완료: https://github.com/gosgmwoigzajksm/dlehdrms (main). Pages 설정(main /docs)은 남음 |
 
 ## 지금 막힌 것
 - 없음 (plan 승인, prd.md §8 결정 완료 — 2026-12-14)
@@ -42,3 +42,4 @@
 - 2026-12-14: 3단계 HTML 생성 — 카드 4개, '데이터 확인 필요'(7건, 원본 값 그대로·확인할 열 강조), 라인별 표, 달성률·불량률 막대(기준선 점선, 이탈은 ⚠+글자), 관리기준 이탈 표
 - 2026-12-14: 4단계 검산 — check_dashboard.py 작성, 24일 전체 통과
 - 2026-12-14: 5단계 — .gitignore, git init, gh 설치·로그인, 전역 git 이름/이메일 설정, 첫 커밋
+- 2026-12-14: 공개 저장소 gosgmwoigzajksm/dlehdrms 생성·push (원격에 데이터/·xlsx 0건 확인)
